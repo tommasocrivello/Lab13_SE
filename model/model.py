@@ -51,3 +51,21 @@ class Model:
                  Se non si può percorrere alcun arco, ([gene_sorgente], 0).
         """
         # TODO
+        self._best_path = [gene_sorgente]
+        self._best_weight = 0.0
+
+        def _ricorsione(parziale, peso_corrente):
+            if peso_corrente > self._best_weight:
+                self._best_weight = peso_corrente
+                self._best_path = list(parziale)
+
+            ultimo = parziale[-1]
+            for vicino in self._grafo.neighbors(ultimo):
+                w = self._grafo[ultimo][vicino]["correlazione"]
+                if vicino not in parziale and w > soglia:
+                    parziale.append(vicino)
+                    _ricorsione(parziale, peso_corrente + w)
+                    parziale.pop()
+
+        _ricorsione([gene_sorgente], 0.0)
+        return self._best_path, self._best_weight
